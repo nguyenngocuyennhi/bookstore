@@ -1,0 +1,16 @@
+<?php
+session_start();
+$books=[
+1=>['title'=>'Đắc Nhân Tâm','price'=>89000,'image'=>'https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=200'],
+2=>['title'=>'Nhà Giả Kim','price'=>76000,'image'=>'https://images.unsplash.com/photo-1512820790803-83ca734da794?w=200'],
+3=>['title'=>'Tuổi Trẻ Đáng Giá Bao Nhiêu','price'=>85000,'image'=>'https://images.unsplash.com/photo-1519682337058-a94d519337bc?w=200'],
+4=>['title'=>'Tư Duy Nhanh Và Chậm','price'=>145000,'image'=>'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=200'],
+5=>['title'=>'Cây Cam Ngọt Của Tôi','price'=>79000,'image'=>'https://images.unsplash.com/photo-1516979187457-637abe4f9353?w=200'],
+6=>['title'=>'Đi Tìm Lẽ Sống','price'=>92000,'image'=>'https://images.unsplash.com/photo-1513001900722-370f803f498d?w=200']];
+if(!isset($_SESSION['cart']))$_SESSION['cart']=[];
+if(isset($_POST['add'])){$id=(int)$_POST['id'];if(isset($books[$id]))$_SESSION['cart'][$id]=($_SESSION['cart'][$id]??0)+1;header('Location: cart.php');exit;}
+if(isset($_POST['update'])){foreach($_POST['qty']??[] as $id=>$qty){$id=(int)$id;$qty=(int)$qty;if($qty<=0)unset($_SESSION['cart'][$id]);elseif(isset($books[$id]))$_SESSION['cart'][$id]=min($qty,99);}header('Location: cart.php');exit;}
+if(isset($_GET['remove'])){unset($_SESSION['cart'][(int)$_GET['remove']]);header('Location: cart.php');exit;}
+$total=0;foreach($_SESSION['cart'] as $id=>$qty)$total+=$books[$id]['price']*$qty;
+function money($n){return number_format($n,0,',','.').'đ';}
+?><!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Giỏ hàng - BookNest</title><link rel="stylesheet" href="assets/style.css"></head><body><header class="header"><a class="logo" href="index.php"><span class="logo-mark">B</span> BookNest<span class="dot">.</span></a><nav><a href="index.php">← Tiếp tục mua sắm</a></nav></header><main class="inner"><span class="eyebrow">BOOKNEST / GIỎ HÀNG</span><h1 class="page-title">Giỏ hàng của bạn</h1><?php if(!$_SESSION['cart']):?><div class="empty-cart"><div>🛍️</div><h2>Giỏ hàng đang trống</h2><p>Hãy chọn vài cuốn sách bạn yêu thích nhé.</p><a class="btn" href="index.php#books">Khám phá sách →</a></div><?php else:?><form method="post"><div class="cart-layout"><div class="cart-items"><?php foreach($_SESSION['cart'] as $id=>$qty):$b=$books[$id];?><div class="cart-row"><img src="<?=$b['image']?>" alt=""><div class="cart-name"><b><?=$b['title']?></b><small><?=money($b['price'])?> / cuốn</small><a href="?remove=<?=$id?>" class="remove">Xóa</a></div><input type="number" min="0" max="99" name="qty[<?=$id?>]" value="<?=$qty?>"><strong><?=money($b['price']*$qty)?></strong></div><?php endforeach;?><button class="update-btn" name="update">Cập nhật giỏ hàng</button></div><aside class="summary"><h3>Tóm tắt đơn hàng</h3><p><span>Tạm tính</span><b><?=money($total)?></b></p><p><span>Phí vận chuyển</span><b>Miễn phí</b></p><hr><p class="grand"><span>Tổng cộng</span><b><?=money($total)?></b></p><a class="btn checkout" href="checkout.php">Tiến hành thanh toán →</a><small>Thanh toán minh họa cho bài thực hành.</small></aside></div></form><?php endif;?></main><footer><small>© <?=date('Y')?> BookNest.</small></footer></body></html>
